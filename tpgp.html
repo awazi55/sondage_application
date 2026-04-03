@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sondage JS</title>
+<style>
+    /* =========================
+       BASE GÉNÉRALE
+    ========================= */
+    * {
+        box-sizing: border-box;
+    }
+
+    body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+        background: linear-gradient(135deg, #eef3f9, #dfe8f3);
+        color: #333;
+    }
+
+    button, input {
+        font-family: inherit;
+    }
+
+    /* =========================
+       VUE 1 : CRÉATION DU SONDAGE
+       Petit panneau centré
+    ========================= */
+    #page-creation {
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+        padding: 40px 16px;
+    }
+
+    .create-panel {
+        width: 100%;
+        max-width: 460px;
+        background: #ffffff;
+        border-radius: 18px;
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.10);
+        padding: 24px;
+        border: 1px solid rgba(0, 0, 0, 0.05);
+    }
+
+    .create-panel h2 {
+        margin: 0 0 18px;
+        text-align: center;
+        font-size: 28px;
+        color: #1f2937;
+    }
+
+    .subtitle {
+        text-align: center;
+        font-size: 14px;
+        color: #6b7280;
+        margin-bottom: 22px;
+        line-height: 1.5;
+    }
+
+    .field {
+        width: 100%;
+        margin-bottom: 12px;
+    }
+
+    input[type="text"] {
+        width: 100%;
+        padding: 12px 14px;
+        border: 1px solid #d1d5db;
+        border-radius: 10px;
+        outline: none;
+        transition: 0.25s ease;
+        background: #fff;
+        font-size: 15px;
+    }
+
+    input[type="text"]:focus {
+        border-color: #667eea;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.12);
+    }
+
+    .choice-list {
+        margin-top: 10px;
+    }
+
+    .choice-row {
+        margin-bottom: 10px;
+    }
+
+    .actions {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 10px;
+        margin-top: 16px;
+    }
+
+    button {
+        width: 100%;
+        border: none;
+        border-radius: 10px;
+        padding: 12px 14px;
+        font-size: 15px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: 0.25s ease;
+    }
+
+    .btn-primary {
+        background: #667eea;
+        color: white;
+    }
+
+    .btn-primary:hover {
+        background: #5a67d8;
+    }
+
+    .btn-secondary {
+        background: #edf2ff;
+        color: #3949ab;
+    }
+
+    .btn-secondary:hover {
+        background: #dfe7ff;
+    }
+
+    /* =========================
+       VUE 2 : PAGE DU SONDAGE
+       Deux colonnes : gauche / droite
+    ========================= */
+    #page-sondage {
+        display: none;
+        min-height: 100vh;
+        padding: 24px;
+    }
+
+    .poll-layout {
+        max-width: 1200px;
+        margin: 0 auto;
+        min-height: calc(100vh - 48px);
+        background: rgba(255, 255, 255, 0.75);
+        backdrop-filter: blur(8px);
+        border-radius: 20px;
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.08);
+        overflow: hidden;
+        display: grid;
+        grid-template-columns: 1.1fr 1fr;
+    }
+
+    .left-panel,
+    .right-panel {
+        padding: 28px;
+    }
+
+    .left-panel {
+        border-right: 2px solid #e5e7eb;
+        background: #ffffff;
+    }
+
+    .right-panel {
+        background: #f8fbff;
+    }
+
+    .panel-title {
+        font-size: 26px;
+        margin: 0 0 18px;
+        color: #1f2937;
+        text-align: left;
+    }
+
+    .question-box,
+    .vote-box,
+    .result-box {
+        background: #fff;
+        border: 1px solid #e5e7eb;
+        border-radius: 14px;
+        padding: 18px;
+        margin-bottom: 18px;
+        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.04);
+    }
+
+    .question-box h3,
+    .vote-box h3,
+    .result-box h3 {
+        margin-top: 0;
+        margin-bottom: 12px;
+        color: #111827;
+    }
+
+    .question-text {
+        font-size: 18px;
+        font-weight: bold;
+        color: #374151;
+        margin-bottom: 14px;
+        line-height: 1.5;
+    }
+
+    .choice-display {
+        padding: 10px 12px;
+        border: 1px solid #e5e7eb;
+        border-radius: 10px;
+        margin-bottom: 10px;
+        background: #fafafa;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .choice-display label {
+        cursor: pointer;
+        flex: 1;
+    }
+
+    input[type="radio"] {
+        transform: scale(1.1);
+        cursor: pointer;
+    }
+
+    .vote-button {
+        margin-top: 8px;
+        background: #10b981;
+        color: white;
+    }
+
+    .vote-button:hover {
+        background: #059669;
+    }
+
+    .result-item {
+        margin-bottom: 10px;
+        padding: 10px 12px;
+        border-radius: 10px;
+        background: #eef2ff;
+        border: 1px solid #dbe4ff;
+    }
+
+    .vote-count {
+        font-weight: bold;
+        color: #4338ca;
+    }
+
+    .top-bar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 18px;
+    }
+
+    .back-button {
+        width: auto;
+        padding: 10px 16px;
+        background: #6b7280;
+        color: white;
+    }
+
+    .back-button:hover {
+        background: #4b5563;
+    }
+
+    /* =========================
+       RESPONSIVE
+    ========================= */
+    @media (max-width: 900px) {
+        .poll-layout {
+            grid-template-columns: 1fr;
+        }
+
+        .left-panel {
+            border-right: none;
+            border-bottom: 2px solid #e5e7eb;
+        }
+    }
+
+    @media (max-width: 520px) {
+        #page-creation {
+            padding: 16px;
+        }
+
+        .create-panel {
+            padding: 18px;
+            border-radius: 14px;
+        }
+
+        .create-panel h2 {
+            font-size: 24px;
+        }
+
+        .panel-title {
+            font-size: 22px;
+        }
+
+        .left-panel,
+        .right-panel {
+            padding: 18px;
+        }
+    }
+</style>
+</head>
+<body>
+
+<!-- =========================
+     PAGE 1 : CRÉATION
+========================== -->
+<div id="page-creation">
+    <div class="create-panel">
+        <h2>Créer un sondage</h2>
+        <p class="subtitle">
+            Remplis la question et les choix, puis clique sur <strong>Créer</strong> pour ouvrir la page de vote.
+        </p>
+
+        <div class="field">
+            <input type="text" id="question" placeholder="Entrer la question">
+        </div>
+
+        <div id="choix-container" class="choice-list">
+            <div class="choice-row">
+                <input type="text" class="choix" placeholder="Choix 1">
+            </div>
+            <div class="choice-row">
+                <input type="text" class="choix" placeholder="Choix 2">
+            </div>
+        </div>
+
+        <div class="actions">
+            <button class="btn-secondary" onclick="ajouterChoix()">+ Ajouter choix</button>
+            <button class="btn-primary" onclick="creerSondage()">Créer</button>
+        </div>
+    </div>
+</div>
+
+<!-- =========================
+     PAGE 2 : VOTE
+========================== -->
+<div id="page-sondage">
+    <div class="poll-layout">
+        <!-- Partie gauche -->
+        <div class="left-panel">
+            <div class="top-bar">
+                <h2 class="panel-title">Page du sondage</h2>
+                <button class="back-button" onclick="retourCreation()">Retour</button>
+            </div>
+
+            <div class="question-box">
+                <h3>Question</h3>
+                <div id="affichage-question" class="question-text"></div>
+            </div>
+
+            <div class="question-box">
+                <h3>Choix disponibles</h3>
+                <div id="affichage-choix"></div>
+            </div>
+        </div>
+
+        <!-- Partie droite -->
+        <div class="right-panel">
+            <div class="vote-box">
+                <h3>Voter</h3>
+                <div id="zone-vote"></div>
+                <button class="vote-button" onclick="voter()">Voter</button>
+            </div>
+
+            <div class="result-box">
+                <h3>Résultats</h3>
+                <div id="resultat"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let sondage = {
+        question: "",
+        choix: []
+    };
+
+    // Ajouter un champ de choix
+    function ajouterChoix() {
+        const container = document.getElementById("choix-container");
+
+        const div = document.createElement("div");
+        div.className = "choice-row";
+
+        const input = document.createElement("input");
+        input.type = "text";
+        input.className = "choix";
+        input.placeholder = "Nouveau choix";
+
+        div.appendChild(input);
+        container.appendChild(div);
+    }
+
+    // Créer le sondage et afficher la page de vote
+    function creerSondage() {
+        const question = document.getElementById("question").value.trim();
+        const choixInputs = document.querySelectorAll(".choix");
+
+        if (question === "") {
+            alert("Veuillez entrer la question du sondage.");
+            return;
+        }
+
+        const choix = [];
+
+        choixInputs.forEach(input => {
+            const texte = input.value.trim();
+            if (texte !== "") {
+                choix.push({ texte: texte, votes: 0 });
+            }
+        });
+
+        if (choix.length < 2) {
+            alert("Veuillez entrer au moins 2 choix.");
+            return;
+        }
+
+        sondage.question = question;
+        sondage.choix = choix;
+
+        afficherSondage();
+        afficherResultat();
+
+        document.getElementById("page-creation").style.display = "none";
+        document.getElementById("page-sondage").style.display = "block";
+    }
+
+    // Afficher le sondage dans la page de vote
+    function afficherSondage() {
+        const questionDiv = document.getElementById("affichage-question");
+        const choixDiv = document.getElementById("affichage-choix");
+        const voteDiv = document.getElementById("zone-vote");
+
+        questionDiv.textContent = sondage.question;
+
+        choixDiv.innerHTML = "";
+        voteDiv.innerHTML = "";
+
+        sondage.choix.forEach((c, index) => {
+            choixDiv.innerHTML += `
+                <div class="choice-display">
+                    <span>${index + 1}.</span>
+                    <label>${c.texte}</label>
+                </div>
+            `;
+
+            voteDiv.innerHTML += `
+                <div class="choice-display">
+                    <input type="radio" name="vote" value="${index}" id="vote-${index}">
+                    <label for="vote-${index}">${c.texte}</label>
+                </div>
+            `;
+        });
+    }
+
+    // Voter
+    function voter() {
+        const choix = document.querySelector('input[name="vote"]:checked');
+
+        if (!choix) {
+            alert("Choisissez une option !");
+            return;
+        }
+
+        const index = parseInt(choix.value, 10);
+        sondage.choix[index].votes++;
+
+        afficherResultat();
+        alert("Votre vote a été enregistré.");
+    }
+
+    // Afficher les résultats
+    function afficherResultat() {
+        const div = document.getElementById("resultat");
+        div.innerHTML = "";
+
+        sondage.choix.forEach(c => {
+            div.innerHTML += `
+                <div class="result-item">
+                    ${c.texte} : <span class="vote-count">${c.votes} vote(s)</span>
+                </div>
+            `;
+        });
+    }
+
+    // Retour à la page de création
+    function retourCreation() {
+        document.getElementById("page-sondage").style.display = "none";
+        document.getElementById("page-creation").style.display = "flex";
+    }
+</script>
+
+</body>
+</html><var></var>
